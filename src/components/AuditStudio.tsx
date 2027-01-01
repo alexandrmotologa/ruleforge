@@ -144,7 +144,7 @@ export function AuditStudio() {
             id="preset-select"
             value={presetId === "custom" ? "" : presetId}
             onChange={(e) => e.target.value && selectPreset(e.target.value)}
-            className="rounded-md border border-[#2E2E34] bg-[#18181B] px-3 py-1.5 text-sm text-[#F4F4F5] focus:border-[#F59E0B] focus:outline-none"
+            className="max-w-full rounded-md border border-[#2E2E34] bg-[#18181B] px-3 py-1.5 text-sm text-[#F4F4F5] focus:border-[#F59E0B] focus:outline-none"
           >
             {presetId === "custom" && (
               <option value="">Custom Uploaded Bundle</option>
@@ -270,7 +270,7 @@ export function AuditStudio() {
                   : "text-[#F4F4F5]"
             }`}
           >
-            {report.tokenProfile.alwaysOnTokens.toLocaleString()}
+            {report.tokenProfile.alwaysOnTokens.toLocaleString("en-US")}
           </div>
         </div>
 
@@ -297,7 +297,7 @@ export function AuditStudio() {
             setIsDragging(false);
             void handleReadDroppedFiles(e.dataTransfer.files);
           }}
-          className={`rf-panel flex flex-col overflow-hidden xl:col-span-6 ${
+          className={`rf-panel flex min-w-0 max-w-full flex-col overflow-hidden xl:col-span-6 ${
             isDragging ? "border-[#F59E0B] ring-1 ring-[#F59E0B]/40" : ""
           }`}
         >
@@ -377,10 +377,10 @@ export function AuditStudio() {
 
           {/* Code Editor Area */}
           {activeFile ? (
-            <div className="relative flex min-h-[380px] flex-1 bg-[#101012]">
+            <div className="relative flex min-h-[380px] min-w-0 flex-1 overflow-hidden bg-[#101012]">
               <div
                 aria-hidden="true"
-                className="select-none border-r border-[#2E2E34] bg-[#161619] px-2.5 py-3 text-right font-mono text-xs leading-6 text-[#A1A1AA]"
+                className="shrink-0 select-none border-r border-[#2E2E34] bg-[#161619] px-2.5 py-3 text-right font-mono text-xs leading-6 text-[#A1A1AA]"
               >
                 {Array.from({ length: lineCount }, (_, idx) => (
                   <div key={idx}>{idx + 1}</div>
@@ -394,7 +394,7 @@ export function AuditStudio() {
                 }
                 wrap="off"
                 spellCheck={false}
-                className="code-input min-h-[380px] w-full flex-1 resize-none overflow-x-auto whitespace-pre bg-[#101012] p-3 text-xs leading-6 text-[#F4F4F5] focus:outline-none"
+                className="code-input min-h-[380px] min-w-0 flex-1 resize-none overflow-x-auto whitespace-pre bg-[#101012] p-3 text-xs leading-6 text-[#F4F4F5] focus:outline-none"
               />
             </div>
           ) : (
@@ -407,7 +407,7 @@ export function AuditStudio() {
         {/* Right: Findings List & Line-Level Inspector */}
         <section
           aria-label="Audit findings and inspector"
-          className="rf-panel flex flex-col overflow-hidden xl:col-span-6"
+          className="rf-panel flex min-w-0 max-w-full flex-col overflow-hidden xl:col-span-6"
         >
           {/* Filter Tabs */}
           <div className="flex items-center gap-1 overflow-x-auto border-b border-[#2E2E34] bg-[#141417] px-2.5 py-1.5">
