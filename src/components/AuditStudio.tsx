@@ -233,7 +233,7 @@ export function AuditStudio() {
             }`}
           >
             {report.healthScore}
-            <span className="ml-0.5 text-sm font-normal text-[#71717A]">/100</span>
+            <span className="ml-0.5 text-sm font-normal text-[#A1A1AA]">/100</span>
           </div>
         </div>
 
@@ -354,10 +354,11 @@ export function AuditStudio() {
               type="button"
               onClick={() => setShowNewFileModal(true)}
               className="rf-btn rf-btn-ghost ml-auto px-2 py-1 text-xs"
-              aria-label="Add new instruction file"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New File</span>
+              <span>
+                New File<span className="sr-only"> (add instruction file)</span>
+              </span>
             </button>
           </div>
 
@@ -379,7 +380,7 @@ export function AuditStudio() {
             <div className="relative flex min-h-[380px] flex-1 bg-[#101012]">
               <div
                 aria-hidden="true"
-                className="select-none border-r border-[#2E2E34] bg-[#161619] px-2.5 py-3 text-right font-mono text-xs leading-6 text-[#52525B]"
+                className="select-none border-r border-[#2E2E34] bg-[#161619] px-2.5 py-3 text-right font-mono text-xs leading-6 text-[#A1A1AA]"
               >
                 {Array.from({ length: lineCount }, (_, idx) => (
                   <div key={idx}>{idx + 1}</div>
@@ -482,7 +483,7 @@ export function AuditStudio() {
                         {finding.ruleId}
                       </span>
                       {finding.locations[0] && (
-                        <span className="ml-auto font-mono text-[11px] text-[#71717A]">
+                        <span className="ml-auto font-mono text-[11px] text-[#A1A1AA]">
                           {finding.locations[0].file}:{finding.locations[0].line}
                         </span>
                       )}

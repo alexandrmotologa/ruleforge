@@ -58,7 +58,7 @@ export default function RootLayout({
                   <span>
                     ruleforge runs 100% locally in browser memory. No files leave your device.
                   </span>
-                  <span className="font-mono text-[#71717A]">
+                  <span className="font-mono text-[#A1A1AA]">
                     SARIF v2.1.0 | 5-Target Compiler | Stateless Engine
                   </span>
                 </div>

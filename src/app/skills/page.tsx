@@ -6,11 +6,11 @@ import { routeTaskToSkills } from "@/core";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 
 function cellColor(score: number, isDiag: boolean): string {
-  if (isDiag) return "bg-[#202024] text-[#71717A]";
+  if (isDiag) return "bg-[#202024] text-[#A1A1AA]";
   if (score > 0.65) return "bg-[#EF4444]/30 text-[#FCA5A5] font-semibold";
   if (score > 0.4) return "bg-[#F59E0B]/25 text-[#FCD34D]";
   if (score > 0.15) return "bg-[#38BDF8]/15 text-[#7DD3FC]";
-  return "bg-[#141417] text-[#71717A]";
+  return "bg-[#141417] text-[#A1A1AA]";
 }
 
 export default function SkillsPage() {

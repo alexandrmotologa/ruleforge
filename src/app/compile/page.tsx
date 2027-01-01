@@ -237,20 +237,32 @@ export default function CompilePage() {
                   </button>
                 ))}
               </div>
-              <pre className="min-h-[420px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-6 text-[#F4F4F5]">
+              <pre
+                tabIndex={0}
+                aria-label={`Compiled output for ${activeTarget?.path ?? "target"}`}
+                className="min-h-[420px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-6 text-[#F4F4F5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+              >
                 {activeTarget?.content ?? "Fix YAML syntax errors to generate outputs."}
               </pre>
             </>
           )}
 
           {outputTab === "sarif" && (
-            <pre className="max-h-[480px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-5 text-[#D4D4D8]">
+            <pre
+              tabIndex={0}
+              aria-label="SARIF v2.1.0 JSON report"
+              className="max-h-[480px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-5 text-[#D4D4D8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            >
               {sarifJson}
             </pre>
           )}
 
           {outputTab === "ci" && (
-            <pre className="min-h-[420px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-6 text-[#D4D4D8]">
+            <pre
+              tabIndex={0}
+              aria-label="GitHub Actions CI workflow YAML"
+              className="min-h-[420px] flex-1 overflow-auto bg-[#101012] p-4 font-mono text-xs leading-6 text-[#D4D4D8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            >
               {ciSnippet}
             </pre>
           )}
