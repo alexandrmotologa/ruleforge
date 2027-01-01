@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+:root {
+  --bg-carbon: #101012;
+  --bg-panel: #18181b;
+  --bg-gutter: #202024;
+  --bg-hover: #26262b;
+  --border-crisp: #2e2e34;
+  --border-strong: #3f3f46;
+  --ink-primary: #f4f4f5;
+  --ink-muted: #a1a1aa;
+  --ink-dim: #71717a;
+  --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
+  --danger-crimson: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --ok-emerald: #10b981;
+  --ok-soft: rgba(16, 185, 129, 0.14);
+  --scope-sky: #38bdf8;
+  --scope-soft: rgba(56, 189, 248, 0.14);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-carbon);
+    color: var(--ink-primary);
+    font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-space-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  textarea.code-input,
+  .font-mono {
+    font-family: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-amber);
+    outline-offset: 2px;
+  }
+}
+
+.rf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: 6px;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
+  cursor: pointer;
+}
+
+.rf-btn:active {
+  transform: translateY(1px);
+}
+
+.rf-btn-primary {
+  background-color: var(--accent-amber);
+  color: #101012;
+  border: 1px solid #d97706;
+}
+
+.rf-btn-primary:hover {
+  background-color: #fbbf24;
+}
+
+.rf-btn-secondary {
+  background-color: var(--bg-gutter);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-crisp);
+}
+
+.rf-btn-secondary:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.rf-btn-ghost {
+  background-color: transparent;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+}
+
+.rf-btn-ghost:hover {
+  background-color: var(--bg-gutter);
+  color: var(--ink-primary);
+}
+
+.rf-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.rf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.rf-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-crisp);
+  border-radius: 8px;
+}
+
+.rf-kpi-value {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Custom subtle scrollbars for IDE panes */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-carbon);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-crisp);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
