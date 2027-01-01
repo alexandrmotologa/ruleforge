@@ -106,11 +106,24 @@ Usage:
 `);
 }
 
+const VALID_FAIL_ON = new Set<Severity>(["critical", "high", "medium", "low"]);
+
 function runAudit(args: string[]) {
   const targetDir = path.resolve(args[0] ?? ".");
   const sarifPath = getFlagValue(args, "--sarif");
-  const failOn = getFlagValue(args, "--fail-on") as Severity | undefined;
+  const hasFailOn = args.includes("--fail-on");
+  const rawFailOn = getFlagValue(args, "--fail-on");
   const asJson = args.includes("--json");
+
+  if (hasFailOn) {
+    if (!rawFailOn || !VALID_FAIL_ON.has(rawFailOn as Severity)) {
+      console.error(
+        `Error: invalid or missing value for --fail-on (expected one of: critical, high, medium, low).`
+      );
+      process.exit(1);
+    }
+  }
+  const failOn = hasFailOn ? (rawFailOn as Severity) : undefined;
 
   if (!fs.existsSync(targetDir)) {
     console.error(`Error: directory not found: ${targetDir}`);
@@ -124,6 +137,11 @@ function runAudit(args: string[]) {
   }
 
   const report = auditBundle(files);
+  if (report.bundleStats.truncated) {
+    console.error(
+      `Warning: bundle limits reached (max 25 files, 60 KB/file, 500 KB total). Some instruction files were skipped.`
+    );
+  }
 
   if (sarifPath) {
     const sarif = buildSarifReport(report);

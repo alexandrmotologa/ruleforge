@@ -16,15 +16,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "cli": "node --experimental-strip-types cli/ruleforge.ts"
+    "cli": "node dist/cli/ruleforge.js",
+    "precli": "npm run build:cli"
   },
   "dependencies": {
     "js-yaml": "^4.1.0",
     "lucide-react": "^0.475.0",
     "next": "15.5.31",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zod": "^3.24.2"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
