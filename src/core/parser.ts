@@ -130,7 +130,7 @@ const ENTITY_PATTERNS: Array<{ pattern: RegExp; entity: string; domain: string }
   { pattern: /\bclass\s+components?\b/i, entity: "class-components", domain: "react" },
   { pattern: /\bcss\s+modules?\b/i, entity: "css-modules", domain: "styling" },
   { pattern: /\btailwind\b/i, entity: "tailwind", domain: "styling" },
-  { pattern: /\bsinline\s+styles?\b|\binline\s+styles?\b/i, entity: "inline-styles", domain: "styling" },
+  { pattern: /\binline\s+styles?\b/i, entity: "inline-styles", domain: "styling" },
   { pattern: /\bdefault\s+branch\b|\bcommit\s+directly\s+to\s+main\b|\bpush\s+to\s+main\b/i, entity: "direct-main-push", domain: "git" },
   { pattern: /\bforce\s+push\b|\bgit\s+push\s+--force\b/i, entity: "force-push", domain: "git" },
   { pattern: /\bsquash\s+merge/i, entity: "squash-merge", domain: "git" },
@@ -190,13 +190,13 @@ export function extractFrontmatter(content: string): {
 
   const normalized = content.replace(/\r\n/g, "\n");
   const lines = normalized.split("\n");
-  if (lines[0].trim() !== "---") {
+  if (lines[0] !== "---") {
     return { frontmatter: {}, body: content, bodyStartLine: 1, warnings };
   }
 
   let endIdx = -1;
   for (let i = 1; i < Math.min(lines.length, 150); i += 1) {
-    if (lines[i].trim() === "---") {
+    if (lines[i] === "---") {
       endIdx = i;
       break;
     }
@@ -436,42 +436,46 @@ export function parseRuleFile(input: RuleFileInput): ParsedFile {
             localPolarity = -1;
           }
         }
-        ruleCounter += 1;
-        rules.push({
-          id: `${input.path}:${lineNumber}:${ruleCounter}`,
-          file: input.path,
-          format,
-          line: lineNumber,
-          scopeGlob: scopeGlobs[0] ?? "**",
-          domain: hit.category,
-          mutexCategory: hit.category,
-          polarity: localPolarity,
-          entity: hit.entity,
-          rawText: cleaned,
-          estTokens: estimateTokens(cleaned),
-          alwaysOn,
-        });
+        for (let gIdx = 0; gIdx < scopeGlobs.length; gIdx += 1) {
+          ruleCounter += 1;
+          rules.push({
+            id: `${input.path}:${lineNumber}:${gIdx}:${ruleCounter}`,
+            file: input.path,
+            format,
+            line: lineNumber,
+            scopeGlob: scopeGlobs[gIdx] ?? "**",
+            domain: hit.category,
+            mutexCategory: hit.category,
+            polarity: localPolarity,
+            entity: hit.entity,
+            rawText: cleaned,
+            estTokens: estimateTokens(cleaned),
+            alwaysOn,
+          });
+        }
       }
       continue;
     }
 
     const general = matchGeneralEntity(cleaned);
     if (general) {
-      ruleCounter += 1;
-      rules.push({
-        id: `${input.path}:${lineNumber}:${ruleCounter}`,
-        file: input.path,
-        format,
-        line: lineNumber,
-        scopeGlob: scopeGlobs[0] ?? "**",
-        domain: general.domain,
-        mutexCategory: null,
-        polarity,
-        entity: general.entity,
-        rawText: cleaned,
-        estTokens: estimateTokens(cleaned),
-        alwaysOn,
-      });
+      for (let gIdx = 0; gIdx < scopeGlobs.length; gIdx += 1) {
+        ruleCounter += 1;
+        rules.push({
+          id: `${input.path}:${lineNumber}:${gIdx}:${ruleCounter}`,
+          file: input.path,
+          format,
+          line: lineNumber,
+          scopeGlob: scopeGlobs[gIdx] ?? "**",
+          domain: general.domain,
+          mutexCategory: null,
+          polarity,
+          entity: general.entity,
+          rawText: cleaned,
+          estTokens: estimateTokens(cleaned),
+          alwaysOn,
+        });
+      }
     }
   }
 

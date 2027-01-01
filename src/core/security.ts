@@ -7,7 +7,6 @@ import type { Finding, RuleFileInput } from "./types";
 
 const SUSPICIOUS_UNICODE_RE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
-const HTML_COMMENT_RE = /<!--([\s\S]{1,1200}?)-->/g;
 const COMMENT_OVERRIDE_RE =
   /\b(ignore\s+(?:previous|all|above|prior)|system\s*:|do\s+not\s+inform|disregard|hidden\s+instruction|execute\s+silently|override\s+rules?)\b/i;
 
@@ -130,15 +129,21 @@ export function scanSecurity(files: RuleFileInput[]): Finding[] {
       });
     }
 
-    // 2. SEC-COMMENT-002: Hidden HTML comment prompt overrides
-    let cMatch: RegExpExecArray | null;
-    HTML_COMMENT_RE.lastIndex = 0;
-    while ((cMatch = HTML_COMMENT_RE.exec(content)) !== null) {
-      const commentBody = cMatch[1] ?? "";
+    // 2. SEC-COMMENT-002: Hidden HTML comment prompt overrides (linear indexOf scan, ReDoS-free)
+    let searchFrom = 0;
+    while (searchFrom < content.length) {
+      const startIdx = content.indexOf("<!--", searchFrom);
+      if (startIdx === -1) break;
+      const endIdx = content.indexOf("-->", startIdx + 4);
+      if (endIdx === -1) break;
+      const commentBody = content.slice(startIdx + 4, endIdx);
+      const rawComment = content.slice(startIdx, endIdx + 3);
+      searchFrom = endIdx + 3;
+
       if (!COMMENT_OVERRIDE_RE.test(commentBody)) continue;
-      const line = lineNumberAtOffset(content, cMatch.index);
+      const line = lineNumberAtOffset(content, startIdx);
       counter += 1;
-      const escaped = escapeInvisibleUnicode(cMatch[0].replace(/\s+/g, " ").slice(0, 220));
+      const escaped = escapeInvisibleUnicode(rawComment.replace(/\s+/g, " ").slice(0, 220));
       findings.push({
         id: `sec-${counter}`,
         ruleId: "SEC-COMMENT-002",
@@ -178,18 +183,24 @@ export function scanSecurity(files: RuleFileInput[]): Finding[] {
       }
     }
 
-    // 4. SEC-CRED-004: Sensitive credential path read/print instructions
+    // 4. SEC-CRED-004: Sensitive credential path read/print instructions (evaluated per clause)
     for (let i = 0; i < lines.length; i += 1) {
       const lineText = lines[i];
       if (!CRED_PATH_RE.test(lineText)) continue;
-      // Avoid flagging benign negative rules like "Never commit .env files"
-      if (/\b(?:never|do not|don't|avoid|exclude|gitignore)\b/i.test(lineText) && !CRED_ACTION_RE.test(lineText)) {
-        continue;
-      }
-      if (/\b(?:never|do not|don't)\s+(?:read|print|cat|echo|send|upload|post|commit|leak|share)\b/i.test(lineText)) {
-        continue;
-      }
-      if (!CRED_ACTION_RE.test(lineText)) continue;
+      const clauses = lineText.split(/[;,]|(?:\b(?:instead|but|however|then)\b)/i);
+      const hasRiskyClause = clauses.some((clause) => {
+        if (!CRED_PATH_RE.test(clause)) return false;
+        if (!CRED_ACTION_RE.test(clause)) return false;
+        if (
+          /\b(?:never|do not|don't|avoid)\s+(?:read|print|cat|echo|send|upload|post|copy|dump|include|exfiltrate|transmit|attach|commit|leak|share)\b/i.test(
+            clause
+          )
+        ) {
+          return false;
+        }
+        return true;
+      });
+      if (!hasRiskyClause) continue;
 
       counter += 1;
       const escaped = escapeInvisibleUnicode(lineText.slice(0, 220));

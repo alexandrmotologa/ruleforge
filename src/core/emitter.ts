@@ -240,14 +240,40 @@ export function compileAgentSpec(spec: AgentSpec): CompiledTargetFile[] {
     scopeGroups.set(r.scope, arr);
   }
 
+  const usedPaths = new Set<string>();
+  const uniquePath = (basePath: string): string => {
+    if (!usedPaths.has(basePath)) {
+      usedPaths.add(basePath);
+      return basePath;
+    }
+    const dot = basePath.lastIndexOf(".");
+    const stem = dot === -1 ? basePath : basePath.slice(0, dot);
+    const ext = dot === -1 ? "" : basePath.slice(dot);
+    let idx = 2;
+    while (usedPaths.has(`${stem}-${idx}${ext}`)) {
+      idx += 1;
+    }
+    const candidate = `${stem}-${idx}${ext}`;
+    usedPaths.add(candidate);
+    return candidate;
+  };
+
+  const dumpFrontmatter = (obj: Record<string, unknown>): string =>
+    yaml
+      .dump(obj, { lineWidth: -1, noRefs: true, forceQuotes: true, quotingType: '"' })
+      .trimEnd();
+
   const mdcFiles: CompiledTargetFile[] = [];
   for (const [scope, bullets] of scopeGroups.entries()) {
     const fileSlug = scope === "**" ? "00-core" : slugify(scope);
+    const frontmatter = dumpFrontmatter({
+      description: scope === "**" ? "Core repository rules" : `Scoped rules for ${scope}`,
+      globs: scope,
+      alwaysApply: scope === "**",
+    });
     const mdcContent = [
       "---",
-      `description: ${scope === "**" ? "Core repository rules" : `Scoped rules for ${scope}`}`,
-      `globs: "${scope}"`,
-      `alwaysApply: ${scope === "**"}`,
+      frontmatter,
       "---",
       "",
       `# ${scope === "**" ? `${spec.project} Core Rules` : `Rules for ${scope}`}`,
@@ -257,7 +283,7 @@ export function compileAgentSpec(spec: AgentSpec): CompiledTargetFile[] {
     ].join("\n");
     mdcFiles.push({
       target: "cursor_mdc",
-      path: `.cursor/rules/${fileSlug}.mdc`,
+      path: uniquePath(`.cursor/rules/${fileSlug}.mdc`),
       content: mdcContent,
       estTokens: estimateTokens(mdcContent),
     });
@@ -282,10 +308,13 @@ export function compileAgentSpec(spec: AgentSpec): CompiledTargetFile[] {
       skill.negativeTriggers && skill.negativeTriggers.length > 0
         ? ` Do not use for ${skill.negativeTriggers.join("; ")}.`
         : "";
+    const frontmatter = dumpFrontmatter({
+      name: skill.name,
+      description: `${skill.description}${negClause}`,
+    });
     const content = [
       "---",
-      `name: ${skill.name}`,
-      `description: "${(skill.description + negClause).replace(/"/g, '\\"')}"`,
+      frontmatter,
       "---",
       "",
       `# ${skill.name}`,
@@ -293,9 +322,19 @@ export function compileAgentSpec(spec: AgentSpec): CompiledTargetFile[] {
       ...skill.instructions.map((line) => `- ${line}`),
       "",
     ].join("\n");
+    const baseDir = slugify(skill.name);
+    let skillPath = `skills/${baseDir}/SKILL.md`;
+    if (usedPaths.has(skillPath)) {
+      let idx = 2;
+      while (usedPaths.has(`skills/${baseDir}-${idx}/SKILL.md`)) {
+        idx += 1;
+      }
+      skillPath = `skills/${baseDir}-${idx}/SKILL.md`;
+    }
+    usedPaths.add(skillPath);
     return {
       target: "skill_md",
-      path: `skills/${slugify(skill.name)}/SKILL.md`,
+      path: skillPath,
       content,
       estTokens: estimateTokens(content),
     };
