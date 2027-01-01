@@ -204,6 +204,18 @@ export function AuditStudio() {
         </div>
       )}
 
+      {report.bundleStats.truncated && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-md border border-[#F59E0B]/40 bg-[#F59E0B]/10 px-3 py-2 text-xs text-[#FCD34D]"
+        >
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            Bundle truncated: safety limits (max 25 files, 60 KB/file, 500 KB total) skipped one or more files.
+          </span>
+        </div>
+      )}
+
       {/* KPI Strip */}
       <section
         aria-label="Audit summary metrics"
@@ -379,8 +391,9 @@ export function AuditStudio() {
                 onChange={(e) =>
                   updateFileContent(activeFile.path, e.target.value)
                 }
+                wrap="off"
                 spellCheck={false}
-                className="code-input min-h-[380px] w-full flex-1 resize-none bg-[#101012] p-3 text-xs leading-6 text-[#F4F4F5] focus:outline-none"
+                className="code-input min-h-[380px] w-full flex-1 resize-none overflow-x-auto whitespace-pre bg-[#101012] p-3 text-xs leading-6 text-[#F4F4F5] focus:outline-none"
               />
             </div>
           ) : (

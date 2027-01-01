@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   auditBundle,
   BUNDLE_LIMITS,
@@ -46,6 +46,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     return serializeAgentSpec(synthesizeAgentSpec(initialReport, "monorepo-workspace"));
   });
 
+  const hasHydratedRef = useRef(false);
+
   // Restore saved workspace draft from localStorage if present
   useEffect(() => {
     try {
@@ -66,10 +68,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // Ignore corrupt localStorage entry
+    } finally {
+      hasHydratedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!hasHydratedRef.current) return;
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
